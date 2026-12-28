@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block content %}
+<h1>Admin Dashboard</h1>
+<p class="muted">Manage student and teacher accounts, courses, and enrollments.</p>
+<div class="stats">
+  <div class="stat"><strong>{{ students }}</strong><span>Students</span></div>
+  <div class="stat"><strong>{{ teachers }}</strong><span>Teachers</span></div>
+  <div class="stat"><strong>{{ courses }}</strong><span>Courses</span></div>
+  <div class="stat"><strong>{{ records }}</strong><span>Attendance records</span></div>
+</div>
+<div class="menu-grid">
+  <a class="menu-card" href="{{ url_for('manage_users') }}"><h2>Users</h2><p>Add teachers and students; activate or deactivate accounts.</p></a>
+  <a class="menu-card" href="{{ url_for('manage_courses') }}"><h2>Courses</h2><p>Create courses and assign teachers.</p></a>
+  <a class="menu-card" href="{{ url_for('manage_enrollments') }}"><h2>Enrollments</h2><p>Enroll students in courses.</p></a>
+</div>
+{% endblock %}

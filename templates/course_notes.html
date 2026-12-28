@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Excuse Notes{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Excuse Notes</h1><p class="muted">{{ course.course_code }} · {{ course.course_name }}</p></div><a class="button secondary" href="{{ url_for('take_attendance', course_id=course.id) }}">Back</a></div>
+<section class="panel"><div class="table-wrap"><table>
+<thead><tr><th>Date</th><th>Student</th><th>Reason</th><th>File</th></tr></thead>
+<tbody>{% for n in notes %}<tr><td>{{ n.absence_date }}</td><td>{{ n.full_name }}</td><td>{{ n.reason }}</td>
+<td><a href="{{ url_for('download_note', note_id=n.id) }}">{{ n.original_name }}</a></td></tr>
+{% else %}<tr><td colspan="4">No notes yet.</td></tr>{% endfor %}</tbody></table></div></section>
+{% endblock %}

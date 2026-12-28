@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Excuse Notes{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Excuse Notes</h1><a class="button secondary" href="{{ url_for('student_dashboard') }}">Back</a></div>
+<section class="panel">
+<h2>Upload a note</h2>
+<form method="POST" enctype="multipart/form-data" class="form-grid"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<div><label>Course</label><select name="course_id" required><option value="">Select course</option>{% for c in courses %}<option value="{{ c.id }}">{{ c.course_code }} - {{ c.course_name }}</option>{% endfor %}</select></div>
+<div><label>Date you were absent</label><input type="date" name="absence_date" required></div>
+<div class="full"><label>Reason</label><input name="reason" maxlength="255" required></div>
+<div class="full"><label>File (PDF, PNG or JPG, up to 5 MB)</label><input type="file" name="file" accept=".pdf,.png,.jpg,.jpeg" required></div>
+<div class="full"><button type="submit">Upload</button></div>
+</form>
+</section>
+<section class="panel"><h2>My notes</h2><div class="table-wrap"><table>
+<thead><tr><th>Date</th><th>Course</th><th>Reason</th><th>File</th><th>Action</th></tr></thead>
+<tbody>{% for n in notes %}<tr><td>{{ n.absence_date }}</td><td>{{ n.course_code }}</td><td>{{ n.reason }}</td>
+<td><a href="{{ url_for('download_note', note_id=n.id) }}">{{ n.original_name }}</a></td>
+<td><form method="POST" action="{{ url_for('delete_note', note_id=n.id) }}" onsubmit="return confirm('Delete this note?')"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="small-button danger" type="submit">Delete</button></form></td></tr>
+{% else %}<tr><td colspan="5">No notes yet.</td></tr>{% endfor %}</tbody></table></div></section>
+{% endblock %}

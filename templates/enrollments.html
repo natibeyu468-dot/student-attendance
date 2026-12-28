@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Manage Enrollments{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Student Course Enrollments</h1><a class="button secondary" href="{{ url_for('admin_dashboard') }}">Back to dashboard</a></div>
+<section class="panel"><h2>Enroll a student</h2>
+<form method="POST" class="form-grid"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<div><label>Student</label><select name="student_id" required><option value="">Select student</option>{% for s in students %}<option value="{{ s.id }}">{{ s.full_name }}</option>{% endfor %}</select></div>
+<div><label>Course</label><select name="course_id" required><option value="">Select course</option>{% for c in courses %}<option value="{{ c.id }}">{{ c.course_code }} - {{ c.course_name }}</option>{% endfor %}</select></div>
+<div class="full"><button type="submit">Enroll student</button></div>
+</form></section>
+<section class="panel"><h2>Current enrollments</h2><div class="table-wrap"><table>
+<thead><tr><th>Student</th><th>Course code</th><th>Course name</th><th>Action</th></tr></thead>
+<tbody>{% for e in enrollments %}<tr><td>{{ e.student_name }}</td><td>{{ e.course_code }}</td><td>{{ e.course_name }}</td>
+<td><form method="POST" action="{{ url_for('delete_enrollment', enrollment_id=e.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="small-button danger">Remove</button></form></td></tr>
+{% else %}<tr><td colspan="4">No enrollments yet.</td></tr>{% endfor %}</tbody></table></div></section>
+{% endblock %}

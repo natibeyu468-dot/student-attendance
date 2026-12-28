@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Login | Student Attendance{% endblock %}
+{% block content %}
+<section class="login-card">
+  <div class="logo">SA</div>
+  <h1>Student Attendance System</h1>
+  <p class="muted center">Cloud-Based Student Attendance Management System</p>
+  <form method="POST"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Username</label>
+    <input name="username" required autocomplete="username">
+    <label>Password</label>
+    <input name="password" type="password" required autocomplete="current-password">
+    <button type="submit">Login</button>
+  </form>
+  <p class="muted center small">Authorized users only</p>
+</section>
+{% endblock %}

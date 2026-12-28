@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Manage Users{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Manage Teachers and Students</h1><a class="button secondary" href="{{ url_for('admin_dashboard') }}">Back to dashboard</a></div>
+<section class="panel">
+<h2>Create user account</h2>
+<form method="POST" class="form-grid"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div><label>Full name</label><input name="full_name" required></div>
+  <div><label>Username</label><input name="username" required></div>
+  <div><label>Temporary password (minimum 8 characters)</label><input name="password" type="password" minlength="8" required></div>
+  <div><label>Role</label><select name="role" required><option value="student">Student</option><option value="teacher">Teacher</option></select></div>
+  <div class="full"><button type="submit">Create account</button></div>
+</form>
+</section>
+<section class="panel">
+<h2>Existing accounts</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Name</th><th>Username</th><th>Role</th><th>Status</th><th>Action</th></tr></thead>
+<tbody>{% for u in users %}
+<tr><td>{{ u.full_name }}</td><td>{{ u.username }}</td><td>{{ u.role|capitalize }}</td>
+<td>{{ 'Active' if u.is_active else 'Inactive' }}</td>
+<td><a class="button small-button" href="{{ url_for('edit_user', user_id=u.id) }}">Edit</a>
+<form style="display:inline" method="POST" action="{{ url_for('delete_user', user_id=u.id) }}" onsubmit="return confirm('Delete this user and their enrollments/attendance?')"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="small-button danger" type="submit">Delete</button></form>
+<form style="display:inline" method="POST" action="{{ url_for('toggle_user', user_id=u.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="small-button secondary" type="submit">{{ 'Deactivate' if u.is_active else 'Activate' }}</button></form></td></tr>
+{% else %}<tr><td colspan="5">No accounts created yet.</td></tr>{% endfor %}</tbody>
+</table></div>
+</section>
+{% endblock %}

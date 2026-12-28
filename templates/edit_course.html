@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Edit Course{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Edit Course</h1><a class="button secondary" href="{{ url_for('manage_courses') }}">Back</a></div>
+<section class="panel">
+<form method="POST" class="form-grid"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<div><label>Course code</label><input name="code" value="{{ course.course_code }}" required></div>
+<div><label>Course name</label><input name="name" value="{{ course.course_name }}" required></div>
+<div class="full"><label>Assigned teacher</label><select name="teacher_id"><option value="">Not assigned</option>{% for t in teachers %}<option value="{{ t.id }}" {% if t.id == course.teacher_id %}selected{% endif %}>{{ t.full_name }}</option>{% endfor %}</select></div>
+<div class="full"><button type="submit">Save changes</button></div>
+</form>
+</section>
+{% endblock %}

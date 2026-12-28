@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Teacher Dashboard{% endblock %}
+{% block content %}
+<h1>Teacher Dashboard</h1>
+<p class="muted">Choose one of your assigned courses to record attendance.</p>
+<div class="menu-grid">
+{% for c in courses %}
+<a class="menu-card" href="{{ url_for('take_attendance', course_id=c.id) }}">
+<h2>{{ c.course_code }} · {{ c.course_name }}</h2>
+<p>{{ c.student_count }} enrolled student(s)</p><span class="button">Take attendance</span>
+</a>
+{% else %}
+<div class="panel"><p>No courses have been assigned to you yet. Please contact the administrator.</p></div>
+{% endfor %}
+</div>
+{% endblock %}

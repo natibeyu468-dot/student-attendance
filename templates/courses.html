@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Manage Courses{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Manage Courses</h1><a class="button secondary" href="{{ url_for('admin_dashboard') }}">Back to dashboard</a></div>
+<section class="panel">
+<h2>Create course and assign teacher</h2>
+<form method="POST" class="form-grid"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div><label>Course code</label><input name="code" required placeholder="e.g. IT101"></div>
+  <div><label>Course name</label><input name="name" required></div>
+  <div class="full"><label>Assigned teacher</label><select name="teacher_id"><option value="">Not assigned</option>{% for t in teachers %}<option value="{{ t.id }}">{{ t.full_name }}</option>{% endfor %}</select></div>
+  <div class="full"><button type="submit">Save course</button></div>
+</form>
+</section>
+<section class="panel"><h2>Course list</h2><div class="table-wrap"><table>
+<thead><tr><th>Code</th><th>Course</th><th>Teacher</th><th>Action</th></tr></thead>
+<tbody>{% for c in courses %}<tr><td>{{ c.course_code }}</td><td>{{ c.course_name }}</td><td>{{ c.teacher_name or 'Not assigned' }}</td>
+<td><a class="button small-button" href="{{ url_for('edit_course', course_id=c.id) }}">Edit</a>
+<form style="display:inline" method="POST" action="{{ url_for('delete_course', course_id=c.id) }}" onsubmit="return confirm('Delete this course and its attendance/enrollments?')"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="small-button danger" type="submit">Delete</button></form></td></tr>
+{% else %}<tr><td colspan="4">No courses yet.</td></tr>{% endfor %}</tbody></table></div></section>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Take Attendance{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Take Attendance</h1><p class="muted">{{ course.course_code }} · {{ course.course_name }}</p></div><div><a class="button" href="{{ url_for('course_notes', course_id=course.id) }}">Excuse notes</a> <a class="button secondary" href="{{ url_for('teacher_dashboard') }}">Back</a></div></div>
+<section class="panel">
+<form method="GET" class="inline-form">
+<label for="date">Attendance date</label><input id="date" type="date" name="date" value="{{ selected_date }}" required>
+<button type="submit" class="small-button">Load date</button>
+</form>
+<form method="POST"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<input type="hidden" name="attendance_date" value="{{ selected_date }}">
+<div class="table-wrap"><table>
+<thead><tr><th>Student</th><th>Attendance status</th><th>Action</th></tr></thead>
+<tbody>
+{% for s in students %}
+<tr><td>{{ s.full_name }}<input type="hidden" name="student_id" value="{{ s.id }}"></td>
+<td><select name="status"><option value="Present" {% if s.status == 'Present' %}selected{% endif %}>Present</option><option value="Absent" {% if s.status == 'Absent' %}selected{% endif %}>Absent</option></select></td>
+<td>{% if s.status %}<button class="small-button danger" type="submit" formaction="{{ url_for('delete_attendance', course_id=course.id, student_id=s.id) }}" onclick="return confirm('Delete this record?')">Delete</button>{% else %}Not saved{% endif %}</td></tr>
+{% else %}<tr><td colspan="3">No students are enrolled in this course.</td></tr>{% endfor %}
+</tbody></table></div>
+{% if students %}<button type="submit">Save attendance</button>{% endif %}
+</form>
+</section>
+{% endblock %}
