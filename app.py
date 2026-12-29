@@ -1,7 +1,10 @@
-from flask import Flask, render_template, request, redirect, url_for, session, flash, send_from_directory
+from flask import Flask, render_template, request, redirect, url_for, session, flash, send_file
 import mysql.connector
+import io
 import os
 import uuid
+import boto3
+from botocore.exceptions import BotoCoreError, ClientError
 from datetime import date
 from flask_wtf.csrf import CSRFProtect
 from functools import wraps
@@ -13,22 +16,31 @@ app = Flask(__name__)
 app.secret_key = os.getenv("SECRET_KEY", "change-this-secret-before-deployment")
 csrf = CSRFProtect(app)
 
-# Excuse note files are saved here for now. They move to S3 in a later lesson.
-UPLOAD_FOLDER = os.path.join(app.root_path, "uploads")
+# Excuse note files are stored in S3 (LocalStack on your own computer).
+BUCKET = os.getenv("S3_BUCKET", "attendance-excuse-notes")
 ALLOWED_EXTENSIONS = {"pdf", "png", "jpg", "jpeg"}
 app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024  # 5 MB
-os.makedirs(UPLOAD_FOLDER, exist_ok=True)
+
+
+def s3():
+    # "test" is the dummy key LocalStack accepts. It is not a real AWS key.
+    return boto3.client("s3",
+                        endpoint_url=os.getenv("S3_ENDPOINT", "http://localhost:4566"),
+                        region_name="us-east-1",
+                        aws_access_key_id="test",
+                        aws_secret_access_key="test")
 
 
 def save_file(file, stored_name):
-    file.save(os.path.join(UPLOAD_FOLDER, stored_name))
+    s3().upload_fileobj(file, BUCKET, stored_name)
 
 
 def remove_files(stored_names):
     for name in stored_names:
-        path = os.path.join(UPLOAD_FOLDER, name)
-        if os.path.exists(path):
-            os.remove(path)
+        try:
+            s3().delete_object(Bucket=BUCKET, Key=name)
+        except (BotoCoreError, ClientError) as e:
+            app.logger.error("S3 delete error: %s", e)
 
 
 @app.errorhandler(413)
@@ -40,6 +52,7 @@ def file_too_large(error):
 def db():
     return mysql.connector.connect(
         host=os.getenv("DB_HOST", "localhost"),
+        port=int(os.getenv("DB_PORT", "3306")),
         user=os.getenv("DB_USER", "root"),
         password=os.getenv("DB_PASSWORD", ""),
         database=os.getenv("DB_NAME", "attendance_db")
@@ -506,7 +519,13 @@ def student_notes():
             flash("Attach a PDF, PNG or JPG file.", "error")
         else:
             stored_name = f"{uuid.uuid4().hex}.{extension}"
-            save_file(file, stored_name)
+            try:
+                save_file(file, stored_name)
+            except (BotoCoreError, ClientError, boto3.exceptions.S3UploadFailedError) as e:
+                app.logger.error("S3 upload error: %s", e)
+                flash("Could not upload the file. Check that LocalStack is running.", "error")
+                cur.close(); conn.close()
+                return redirect(url_for("student_notes"))
             try:
                 cur.execute("""INSERT INTO excuse_notes
                                (student_id, course_id, absence_date, reason, stored_name, original_name)
@@ -582,8 +601,13 @@ def download_note(note_id):
     if not note or not owner or note[owner] != session["user_id"]:
         flash("You are not allowed to open that file.", "error")
         return redirect(url_for("dashboard"))
-    return send_from_directory(UPLOAD_FOLDER, note["stored_name"],
-                               as_attachment=True, download_name=note["original_name"])
+    try:
+        data = s3().get_object(Bucket=BUCKET, Key=note["stored_name"])["Body"].read()
+    except (BotoCoreError, ClientError) as e:
+        app.logger.error("S3 download error: %s", e)
+        flash("The file is not available in S3. Check that LocalStack is running.", "error")
+        return redirect(url_for("dashboard"))
+    return send_file(io.BytesIO(data), as_attachment=True, download_name=note["original_name"])
 
 
 @app.route("/logout")

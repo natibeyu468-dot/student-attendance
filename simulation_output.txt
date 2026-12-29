@@ -1,0 +1,17 @@
+S3 bucket ready: attendance-excuse-notes | public access blocked | files: 2
+IAM role ready: attendance-lambda-role
+Waiting for Lambda (the first time can take a few minutes)...
+Lambda function ready: attendance-note-notice
+S3 trigger ready: every upload starts the Lambda
+API Gateway ready. Open this address:
+  http://localhost:4566/_aws/execute-api/8yn97w5x5j/dev/summary
+IAM role for EC2 ready: attendance-ec2-role
+  Port 80 open to 0.0.0.0/0
+  Port 443 open to 0.0.0.0/0
+  Port 22 open to 203.0.113.10/32
+Security group ready: attendance-web-sg
+Key pair ready: attendance-key
+EC2 instance: i-77babe433e6dd5fdb t2.micro running
+EBS volume: vol-6f77f4018f87085e9 8 GiB in-use
+EBS snapshot: snap-a025a4f9675127d19
+All resources are ready. Output saved to simulation_output.txt
