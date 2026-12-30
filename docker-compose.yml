@@ -1,3 +1,4 @@
+
 services:
   localstack:
     container_name: localstack-main
@@ -6,7 +7,9 @@ services:
       - "127.0.0.1:4566:4566"
     environment:
       - LOCALSTACK_AUTH_TOKEN=${LOCALSTACK_AUTH_TOKEN:?}
+      - PERSISTENCE=1
     volumes:
+      - localstack-data:/var/lib/localstack
       - "/var/run/docker.sock:/var/run/docker.sock"
 
   # MySQL in Docker takes the place of Amazon RDS.
@@ -14,7 +17,7 @@ services:
     container_name: attendance-db
     image: mysql:8.4
     ports:
-      - "127.0.0.1:3307:3306"   # 3307 avoids the MySQL already on your computer
+      - "127.0.0.1:3307:3306"
     environment:
       - MYSQL_ROOT_PASSWORD=${DB_PASSWORD:?}
     volumes:
@@ -23,3 +26,6 @@ services:
 
 volumes:
   db-data:
+  localstack-data:
+    external: true
+    name: cloud_student_attendance_localstack-data
