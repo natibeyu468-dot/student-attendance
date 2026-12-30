@@ -3,3 +3,12 @@ venv/
 uploads/
 __pycache__/
 *.pem
+# Local backups
+*.backup
+*.before-restore.*
+
+# Temporary test files
+lambda-test-note.txt
+
+# Local editor settings
+.vscode/
